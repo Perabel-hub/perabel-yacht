@@ -25,7 +25,8 @@ export function score(category: Category, dice: number[], rules: Ruleset): numbe
     case 'choice': return sum;
     case 'threeKind': return most >= 3 ? sum : 0;
     case 'fourKind': return most >= 4 ? sum : 0;
-    case 'fullHouse': return most === 5 || (most === 3 && counts.includes(2)) ? fixed ? 25 : sum : 0;
+    // Five of a kind is no full house under the yahtzee rules.
+    case 'fullHouse': return (most === 5 && !fixed) || (most === 3 && counts.includes(2)) ? fixed ? 25 : sum : 0;
     case 'smallStraight': return run(dice) >= 4 ? fixed ? 30 : 15 : 0;
     case 'largeStraight': return run(dice) >= 5 ? fixed ? 40 : 30 : 0;
     case 'yacht': return most === 5 ? 50 : 0;

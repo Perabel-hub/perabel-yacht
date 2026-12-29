@@ -16,6 +16,8 @@ test('scores both rule sets', () => {
   assert.equal(score('fullHouse', [2, 2, 3, 3, 3], 'yacht'), 13);
   assert.equal(score('fullHouse', [2, 2, 3, 3, 3], 'yahtzee'), 25);
   assert.equal(score('fullHouse', [2, 2, 3, 3, 4], 'yacht'), 0);
+  assert.equal(score('fullHouse', [4, 4, 4, 4, 4], 'yacht'), 20);
+  assert.equal(score('fullHouse', [4, 4, 4, 4, 4], 'yahtzee'), 0);
   assert.equal(score('smallStraight', [1, 2, 3, 4, 6], 'yacht'), 15);
   assert.equal(score('smallStraight', [1, 2, 3, 5, 6], 'yacht'), 0);
   assert.equal(score('largeStraight', [2, 3, 4, 5, 6], 'yacht'), 30);
