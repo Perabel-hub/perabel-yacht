@@ -56,7 +56,9 @@ export const yacht: TableGame<YachtView, object, object, typeof options> = {
       v.preview = Object.fromEntries(v.categories.filter(c => card[c] === undefined)
         .map(c => [c, score(c, v.dice, rulesOf(t))]));
       t.event('roll', { seat, dice: v.dice, held });
-      t.again();
+      // Each throw gives the player the whole time again. Only one that the clock made for them does not.
+      if (t.state.endsAt && t.state.endsAt <= t.now) t.again();
+      else t.ask('roll', seat);
       return;
     }
     if (action.type !== 'score') throw new Error('잘못된 요청이에요.');
