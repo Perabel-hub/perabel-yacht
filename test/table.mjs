@@ -37,6 +37,8 @@ export function table(game, { count, options, seed = 1 } = {}) {
     },
     /** Lets the clock run until the table wants attention. */
     advance() { now = Math.max(now, api.state.wakeAt ?? now); api.room = request('advance', ''); return api; },
+    /** Lets this much time pass. */
+    wait(ms) { now += ms; return api; },
     settle() { while (api.state.phase === 'playing' && !api.state.turnIds.length) api.advance(); return api; },
     auto(seat) { return game.auto(new Table(structuredClone(api.state), random, now), seat); },
     /** Replaces parts of the state to set up a position. */

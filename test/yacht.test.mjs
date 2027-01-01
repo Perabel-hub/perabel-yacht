@@ -49,3 +49,18 @@ test('pays the upper bonus from 63 points', () => {
   t.send(0, { type: 'score', category: 'sixes' });
   assert.equal(t.state.scores[0], 63 + 35);
 });
+
+test('every roll starts the clock again, except one made because time ran out', () => {
+  const t = table(yacht, { options: { turnSeconds: 30 } }).start(), first = t.state.endsAt;
+  t.wait(20_000).send(0, { type: 'roll' });
+  assert.equal(t.state.endsAt, first + 20_000);
+  assert.equal(t.state.wakeAt, t.state.endsAt);
+  t.wait(5_000).send(0, { type: 'roll', hold: [1] });
+  assert.equal(t.state.endsAt, first + 25_000);
+  const slow = table(yacht, { options: { turnSeconds: 30 } }).start();
+  slow.advance();
+  assert.equal(slow.view.rolled, 1);
+  slow.advance();
+  assert.deepEqual(slow.state.turnIds, ['p1']);
+  assert.equal(slow.state.endsAt, 1_000_000 + 60_000);
+});
