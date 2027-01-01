@@ -11,7 +11,7 @@ export function generator(seed) {
   };
 }
 export const names = count => Array.from({ length: count }, (_, i) => 'p' + i);
-export function room(game, count = game.counts[0], gameOptions = {}) {
+export function room(game, count = 2, gameOptions = {}) {
   const players = names(count);
   return { id: 'room', roomCode: 'ABCDEF', name: 'test', hostId: 'p0', maxPlayer: 16, chat: [], players,
     spectatorIds: ['watcher'], status: 'watting', readyPlayerIds: [], gameType: game.gameType, gameOptions };
