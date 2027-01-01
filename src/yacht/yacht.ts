@@ -33,7 +33,7 @@ function turn(t: T, seat: number) {
 
 export const yacht: TableGame<YachtView, object, object, typeof options> = {
   gameType: 'yacht',
-  counts: [2, 3, 4, 5, 6],
+  counts: [1, 2, 3, 4, 5, 6],
   options,
   setup(t) {
     const list = categories(rulesOf(t));
