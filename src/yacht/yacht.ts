@@ -62,7 +62,7 @@ export const yacht: TableGame<YachtView, object, object, Record<never, never>> =
     v.bonus[seat] = upper >= BONUS_FROM ? BONUS : 0;
     t.scores[seat] = Object.values(card).reduce((a, b) => a + b, 0) + v.bonus[seat];
     t.event('score', { seat, category, points, dice: v.dice });
-    if (v.cards.every(c => Object.keys(c).length === v.categories.length)) t.finishByScore('모든 족보를 채웠어요.');
+    if (v.cards.every(c => Object.keys(c).length === v.categories.length)) t.finishByScore('');
     else turn(t, (seat + 1) % t.count);
   },
   auto(t) {
