@@ -11,7 +11,7 @@ export function generator(seed) {
   };
 }
 export const names = count => Array.from({ length: count }, (_, i) => 'p' + i);
-export function room(game, count = game.counts[0], gameOptions = {}) {
+export function room(game, count = 2, gameOptions = {}) {
   const players = names(count);
   return { id: 'room', roomCode: 'ABCDEF', name: 'test', hostId: 'p0', maxPlayer: 16, chat: [], players,
     spectatorIds: ['watcher'], status: 'watting', readyPlayerIds: [], gameType: game.gameType, gameOptions };
@@ -37,6 +37,8 @@ export function table(game, { count, options, seed = 1 } = {}) {
     },
     /** Lets the clock run until the table wants attention. */
     advance() { now = Math.max(now, api.state.wakeAt ?? now); api.room = request('advance', ''); return api; },
+    /** Lets this much time pass. */
+    wait(ms) { now += ms; return api; },
     settle() { while (api.state.phase === 'playing' && !api.state.turnIds.length) api.advance(); return api; },
     auto(seat) { return game.auto(new Table(structuredClone(api.state), random, now), seat); },
     /** Replaces parts of the state to set up a position. */
@@ -67,7 +69,7 @@ export function contract(test, game, choose) {
   test('finishes with every option', () => {
     for (const [key, spec] of Object.entries(game.options)) for (const value of spec.values)
       playOut(table(game, { count: game.counts.at(-1), options: { [key]: value }, seed: 9 }), choose);
-    assert.throws(() => table(game, { options: { [Object.keys(game.options)[0]]: 'nonsense' } }).start());
+    for (const key of Object.keys(game.options)) assert.throws(() => table(game, { options: { [key]: 'nonsense' } }).start());
     assert.throws(() => table(game, { options: { turnSeconds: 3 } }).start());
   });
   test('the clock and absent players never stop a game', () => {
