@@ -57,7 +57,9 @@ export function playOut(t, choose = () => undefined, check = () => {}, limit = 2
     const id = t.state.turnIds[t.random(t.state.turnIds.length)], seat = t.state.players.indexOf(id);
     t.send(seat, choose(t, seat) ?? t.auto(seat));
   }
-  assert.ok(t.state.winnerIds.length && t.state.result && t.state.finishedAt);
+  // Yacht ends without a sentence: the list of points says everything.
+  assert.ok(t.state.winnerIds.length && t.state.finishedAt);
+  assert.equal(t.state.result, '');
   assert.equal(t.state.wakeAt, undefined);
   return t;
 }

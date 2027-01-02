@@ -48,6 +48,15 @@ test('pays the upper bonus from 63 points', () => {
   assert.equal(t.state.scores[0], 63 + 35);
 });
 
+test('ends without a sentence when every line is filled', () => {
+  const t = table(yacht).start().send(0, { type: 'roll' });
+  t.edit(s => { for (const card of s.view.cards) for (const c of s.view.categories) card[c] = 0; delete s.view.cards[0].yacht; s.view.dice = [6, 6, 6, 6, 6]; });
+  t.send(0, { type: 'score', category: 'yacht' });
+  assert.equal(t.state.phase, 'finished');
+  assert.equal(t.state.result, '');
+  assert.equal(t.state.scores[0], 50);
+});
+
 test('every roll starts the clock again, except one made because time ran out', () => {
   const t = table(yacht, { options: { turnSeconds: 30 } }).start(), first = t.state.endsAt;
   t.wait(20_000).send(0, { type: 'roll' });
