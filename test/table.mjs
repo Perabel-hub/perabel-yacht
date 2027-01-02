@@ -69,7 +69,7 @@ export function contract(test, game, choose) {
   test('finishes with every option', () => {
     for (const [key, spec] of Object.entries(game.options)) for (const value of spec.values)
       playOut(table(game, { count: game.counts.at(-1), options: { [key]: value }, seed: 9 }), choose);
-    assert.throws(() => table(game, { options: { [Object.keys(game.options)[0]]: 'nonsense' } }).start());
+    for (const key of Object.keys(game.options)) assert.throws(() => table(game, { options: { [key]: 'nonsense' } }).start());
     assert.throws(() => table(game, { options: { turnSeconds: 3 } }).start());
   });
   test('the clock and absent players never stop a game', () => {
