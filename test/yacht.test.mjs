@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomInt } from 'node:crypto';
 import test from 'node:test';
 import { yacht } from '../dist/yacht/yacht.js';
 import { score } from '../dist/yacht/scoring.js';
@@ -13,18 +14,15 @@ contract(test, yacht, (t, seat) => {
 });
 
 test('scores both rule sets', () => {
-  assert.equal(score('fullHouse', [2, 2, 3, 3, 3], 'yacht'), 13);
-  assert.equal(score('fullHouse', [2, 2, 3, 3, 3], 'yahtzee'), 25);
-  assert.equal(score('fullHouse', [2, 2, 3, 3, 4], 'yacht'), 0);
-  assert.equal(score('fullHouse', [4, 4, 4, 4, 4], 'yacht'), 20);
-  assert.equal(score('fullHouse', [4, 4, 4, 4, 4], 'yahtzee'), 0);
-  assert.equal(score('smallStraight', [1, 2, 3, 4, 6], 'yacht'), 15);
-  assert.equal(score('smallStraight', [1, 2, 3, 5, 6], 'yacht'), 0);
-  assert.equal(score('largeStraight', [2, 3, 4, 5, 6], 'yacht'), 30);
-  assert.equal(score('largeStraight', [2, 3, 4, 5, 6], 'yahtzee'), 40);
-  assert.equal(score('fourKind', [4, 4, 4, 4, 1], 'yacht'), 17);
-  assert.equal(score('yacht', [6, 6, 6, 6, 6], 'yacht'), 50);
-  assert.equal(score('fours', [4, 4, 1, 2, 4], 'yacht'), 12);
+  assert.equal(score('fullHouse', [2, 2, 3, 3, 3]), 13);
+  assert.equal(score('fullHouse', [2, 2, 3, 3, 4]), 0);
+  assert.equal(score('fullHouse', [4, 4, 4, 4, 4]), 20);
+  assert.equal(score('smallStraight', [1, 2, 3, 4, 6]), 15);
+  assert.equal(score('smallStraight', [1, 2, 3, 5, 6]), 0);
+  assert.equal(score('largeStraight', [2, 3, 4, 5, 6]), 30);
+  assert.equal(score('fourKind', [4, 4, 4, 4, 1]), 17);
+  assert.equal(score('yacht', [6, 6, 6, 6, 6]), 50);
+  assert.equal(score('fours', [4, 4, 1, 2, 4]), 12);
 });
 
 test('keeps held dice and limits the rolls', () => {
@@ -63,4 +61,30 @@ test('every roll starts the clock again, except one made because time ran out', 
   slow.advance();
   assert.deepEqual(slow.state.turnIds, ['p1']);
   assert.equal(slow.state.endsAt, 1_000_000 + 60_000);
+});
+
+test('the rules cannot be changed, whatever an old room still asks for', () => {
+  const t = table(yacht, { options: { rules: 'other', rolls: 4, bonus: false } }).start();
+  assert.equal(t.view.rollsLeft, 3);
+  assert.equal(t.view.rounds, 12);
+  assert.deepEqual(t.state.options, {});
+});
+
+test('every face of every die is as likely as the others, and no die follows another or its own last face', () => {
+  const faces = Array.from({ length: 5 }, () => Array(6).fill(0)), pairs = Array(36).fill(0), again = Array(36).fill(0), rounds = 40_000;
+  // The dice of a real match, not those of the other tests.
+  const draw = max => randomInt(max), view = { rollsLeft: 1e9, rolled: 0, dice: [], held: [], categories: [], cards: [{}] };
+  const t = { view, state: {}, random: draw, event() {}, ask() {}, again() {} };
+  let before = [];
+  for (let i = 0; i < rounds; i++) {
+    yacht.act(t, 0, { type: 'roll', hold: [] });
+    view.dice.forEach((n, die) => { faces[die][n - 1]++; if (i) again[(before[die] - 1) * 6 + n - 1]++; });
+    for (let die = 1; die < 5; die++) pairs[(view.dice[die - 1] - 1) * 6 + view.dice[die] - 1]++;
+    before = [...view.dice];
+  }
+  const spread = counts => { const mean = counts.reduce((a, b) => a + b) / counts.length; return counts.reduce((sum, n) => sum + (n - mean) ** 2 / mean, 0); };
+  // Far beyond what chance does once in a million runs.
+  for (const counts of faces) assert.ok(spread(counts) < 40, `faces ${counts}`);
+  assert.ok(spread(pairs) < 110, `neighbours ${spread(pairs)}`);
+  assert.ok(spread(again) < 110, `one throw after the other ${spread(again)}`);
 });
